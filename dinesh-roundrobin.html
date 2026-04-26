@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dinesh — Round Robin · SINDA ITELP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d0b08;
+    --surface: #161310;
+    --text: #f3ebde;
+    --muted: #948876;
+    --dim: #5a5247;
+    --accent: #d4a657;
+    --accent-bright: #e9c178;
+    --rule: rgba(243, 235, 222, 0.12);
+    --serif: "Instrument Serif", "Cormorant Garamond", Georgia, serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: overlay;
+  }
+
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    padding: clamp(2rem, 5vw, 5rem) clamp(2rem, 7vw, 7rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .slide.previous {
+    transform: translateX(-40px);
+  }
+
+  /* Header / footer chrome */
+  .meta {
+    position: absolute;
+    top: clamp(1.5rem, 3vw, 2.5rem);
+    left: clamp(2rem, 7vw, 7rem);
+    right: clamp(2rem, 7vw, 7rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--sans);
+    font-size: clamp(0.7rem, 0.85vw, 0.85rem);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+    z-index: 3;
+  }
+
+  .meta .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 0 0.6rem;
+    vertical-align: middle;
+  }
+
+  .progress {
+    position: absolute;
+    bottom: clamp(1.5rem, 3vw, 2.5rem);
+    left: clamp(2rem, 7vw, 7rem);
+    right: clamp(2rem, 7vw, 7rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--sans);
+    font-size: clamp(0.7rem, 0.85vw, 0.85rem);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+    z-index: 3;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+    margin: 0 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-bar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: var(--progress, 0%);
+    background: var(--accent);
+    transition: width 0.6s ease;
+  }
+
+  /* Typography */
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: clamp(0.75rem, 0.9vw, 0.95rem);
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(3rem, 9vw, 9rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent-bright);
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 5.5vw, 5.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  h2 em { font-style: italic; color: var(--accent-bright); }
+
+  .subtitle {
+    font-family: var(--sans);
+    font-size: clamp(1rem, 1.4vw, 1.4rem);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 60ch;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .subtitle strong { color: var(--text); font-weight: 500; }
+
+  /* Slide-specific layouts */
+
+  /* Slide 1 — hook */
+  .hook .label {
+    font-family: var(--sans);
+    font-size: clamp(0.75rem, 0.9vw, 0.95rem);
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .hook h1 .strike {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hook h1 .strike-line {
+    position: absolute;
+    left: 0;
+    top: 56%;
+    width: 0%;
+    height: 0.09em;
+    background: var(--accent);
+    border-radius: 2px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  /* Slide 2 — now */
+  .now .role {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+    color: var(--muted);
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .now .stamp {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--sans);
+    font-size: clamp(0.8rem, 0.95vw, 1rem);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .now .stamp .age {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-style: italic;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    display: inline-block;
+  }
+
+  .slide.active .now .stamp .age {
+    animation: ageBreathe 3.5s ease 1.4s infinite;
+  }
+
+  @keyframes ageBreathe {
+    0%, 100% { transform: scale(1); color: var(--accent); }
+    50%      { transform: scale(1.04); color: var(--accent-bright); }
+  }
+
+  .now h1 em {
+    display: inline-block;
+    transform-origin: left center;
+  }
+
+  .slide.active .now h1 em {
+    animation: italicDrop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
+  }
+
+  @keyframes italicDrop {
+    from { opacity: 0; transform: translateY(20px) skewX(-6deg); }
+    to   { opacity: 1; transform: translateY(0) skewX(0); }
+  }
+
+  /* Slide 3 — drift */
+  .drift .years {
+    display: flex;
+    gap: clamp(1.5rem, 3.5vw, 3.5rem);
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: baseline;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: clamp(1.5rem, 3vw, 2.5rem) 0;
+  }
+
+  .drift .year {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 7vw, 7rem);
+    color: var(--dim);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    display: inline-block;
+    position: relative;
+  }
+
+  .drift .year::after {
+    content: "→";
+    position: absolute;
+    right: calc(clamp(1.5rem, 3.5vw, 3.5rem) * -0.7);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.4em;
+    color: var(--rule);
+  }
+
+  .drift .year:last-child::after { display: none; }
+
+  .drift .year:nth-child(1) { color: var(--muted); }
+  .drift .year:nth-child(2) { color: #6e6557; }
+  .drift .year:nth-child(3) { color: var(--dim); }
+  .drift .year:nth-child(4) { color: var(--dim); }
+  .drift .year:nth-child(5) { color: #b89a6c; }
+  .drift .year:last-child { color: var(--accent-bright); font-style: italic; }
+
+  /* Drift years are driven by Web Animations API in JS — see runDriftYears() */
+
+  .drift p {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.4rem, 2.2vw, 2.2rem);
+    line-height: 1.4;
+    color: var(--muted);
+    max-width: 22ch;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  /* Slide 4 — the amount */
+  .moment {
+    text-align: center;
+    align-items: center;
+  }
+
+  .moment .amount {
+    position: relative;
+    margin: clamp(1.5rem, 3vw, 3rem) 0;
+    display: inline-block;
+    transform-origin: center center;
+  }
+
+  .moment .amount-num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(6rem, 18vw, 18rem);
+    color: var(--accent-bright);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    display: inline-block;
+  }
+
+  .slide.active .moment .amount-num {
+    animation: amountDrop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.4s both;
+  }
+
+  @keyframes amountDrop {
+    from { opacity: 0; transform: scale(0.7) translateY(20px); }
+    to   { opacity: 1; transform: scale(1)   translateY(0); }
+  }
+
+  .moment .amount-strike {
+    position: absolute;
+    left: -3%;
+    top: 50%;
+    width: 0;
+    height: 0.12em;
+    background: var(--text);
+    border-radius: 6px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .moment .closer {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.5rem, 2.4vw, 2.4rem);
+    color: var(--text);
+    line-height: 1.3;
+    max-width: 28ch;
+  }
+
+  .moment .closer strong {
+    color: var(--accent-bright);
+    font-weight: 400;
+  }
+
+  .moment .lead {
+    font-family: var(--sans);
+    font-size: clamp(1rem, 1.3vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 38ch;
+  }
+
+  /* Slide 5 — the turn */
+  .turn {
+    flex-direction: row;
+    align-items: stretch;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .turn .left {
+    flex: 0 0 auto;
+    max-width: 45%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .turn .right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .turn h2 {
+    max-width: 18ch;
+  }
+
+  .turn .pull {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+    line-height: 1.4;
+    color: var(--muted);
+    max-width: 32ch;
+    border-left: 2px solid var(--accent);
+    padding-left: clamp(1rem, 2vw, 2rem);
+  }
+
+  .turn .pull strong { color: var(--accent-bright); font-weight: 400; }
+
+  /* Path-finding SVG */
+  .pathfinder {
+    width: 100%;
+    height: auto;
+    max-width: 480px;
+    overflow: visible;
+  }
+
+  .pathfinder .route {
+    fill: none;
+    stroke: var(--dim);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 0;
+    opacity: 0.55;
+  }
+
+  .slide.active .pathfinder .route {
+    animation: drawRoute 1.4s ease-out 0.3s both;
+  }
+
+  .slide.active .pathfinder .route-2 { animation-delay: 0.5s; }
+  .slide.active .pathfinder .route-3 { animation-delay: 0.7s; }
+  .slide.active .pathfinder .route-4 { animation-delay: 0.9s; }
+
+  .pathfinder .route-chosen {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    opacity: 1;
+  }
+
+  .slide.active .pathfinder .route-chosen {
+    animation: drawRoute 1.6s cubic-bezier(0.4, 0, 0.2, 1) 2.6s both, glowChosen 2.4s ease 4.2s infinite;
+  }
+
+  @keyframes drawRoute {
+    from { stroke-dashoffset: 1000; opacity: 0; }
+    to   { stroke-dashoffset: 0;    opacity: 1; }
+  }
+
+  @keyframes glowChosen {
+    0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+    50%      { filter: drop-shadow(0 0 6px rgba(212, 166, 87, 0.7)); }
+  }
+
+  .pathfinder .route-end {
+    fill: var(--dim);
+    opacity: 0.7;
+  }
+
+  .slide.active .pathfinder .route-end {
+    animation: endpointFade 0.5s ease 1.7s both;
+  }
+
+  .pathfinder .route-end-chosen {
+    fill: var(--accent-bright);
+    opacity: 1;
+  }
+
+  .slide.active .pathfinder .route-end-chosen {
+    animation: endpointFade 0.5s ease 4.2s both;
+  }
+
+  @keyframes endpointFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Pixel character — visible by default. Path + walking bob driven by WAA in JS. */
+  .pathfinder .character-walker,
+  .pathfinder .character-body {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .pathfinder .label-text {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    fill: var(--muted);
+    opacity: 0.7;
+  }
+
+  .slide.active .pathfinder .label-text {
+    animation: labelFade 0.5s ease 2s both;
+  }
+
+  .pathfinder .label-chosen {
+    fill: var(--accent);
+    font-weight: 600;
+    opacity: 1;
+  }
+
+  .slide.active .pathfinder .label-chosen {
+    animation: labelFade 0.5s ease 4.5s both;
+  }
+
+  @keyframes labelFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Slide 6 — path */
+  .path {
+    flex-direction: row;
+    align-items: stretch;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .path .left {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 40%;
+  }
+
+  .path .right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .path h2 { font-size: clamp(2rem, 4.5vw, 4.5rem); }
+
+  .timeline {
+    list-style: none;
+    position: relative;
+    padding-left: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--rule) 0%, var(--accent) 80%, var(--accent-bright) 100%);
+  }
+
+  .slide.active .timeline::before {
+    animation: drawTimeline 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.5s forwards;
+  }
+
+  @keyframes drawTimeline {
+    to { height: 100%; }
+  }
+
+  .timeline li {
+    position: relative;
+    padding: clamp(0.7rem, 1.2vw, 1.1rem) 0;
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  .slide.active .timeline li {
+    animation: timelineItem 0.6s ease forwards;
+  }
+
+  .slide.active .timeline li:nth-child(1) { animation-delay: 0.7s; }
+  .slide.active .timeline li:nth-child(2) { animation-delay: 1.0s; }
+  .slide.active .timeline li:nth-child(3) { animation-delay: 1.3s; }
+  .slide.active .timeline li:nth-child(4) { animation-delay: 1.6s; }
+  .slide.active .timeline li:nth-child(5) { animation-delay: 2.0s; }
+
+  @keyframes timelineItem {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .timeline li::before {
+    content: "";
+    position: absolute;
+    left: calc(clamp(1.5rem, 3vw, 2.5rem) * -1 - 4px);
+    top: clamp(1.1rem, 1.7vw, 1.5rem);
+    width: 9px;
+    height: 9px;
+    background: var(--bg);
+    border: 1.5px solid var(--dim);
+    border-radius: 50%;
+  }
+
+  .timeline li.now::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .slide.active .timeline li.now::before {
+    animation: pulseDot 2.2s ease 2.4s infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(212, 166, 87, 0.5); }
+    50%      { box-shadow: 0 0 0 10px rgba(212, 166, 87, 0); }
+  }
+
+  .timeline .age {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+  }
+
+  .timeline .role {
+    font-family: var(--sans);
+    font-size: clamp(1rem, 1.3vw, 1.3rem);
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .timeline .place {
+    font-family: var(--sans);
+    font-size: clamp(0.85rem, 1vw, 1rem);
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+
+  /* Slide 7 — takeaway / discussion */
+  .takeaway {
+    text-align: left;
+  }
+
+  .takeaway h1 {
+    font-size: clamp(2.5rem, 7vw, 7rem);
+    max-width: 14ch;
+  }
+
+  .takeaway h1 em {
+    position: relative;
+    display: inline-block;
+  }
+
+  .takeaway h1 em::after {
+    content: "";
+    position: absolute;
+    left: -2%;
+    bottom: 8%;
+    width: 0;
+    height: 0.06em;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .slide.active .takeaway h1 em::after {
+    animation: underlineDraw 1s cubic-bezier(0.6, 0, 0.4, 1) 1.2s forwards;
+  }
+
+  @keyframes underlineDraw {
+    to { width: 104%; }
+  }
+
+  .takeaway .question {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .takeaway .question .label {
+    font-family: var(--sans);
+    font-size: clamp(0.75rem, 0.9vw, 0.95rem);
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .takeaway .question .ask {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.4rem, 2.2vw, 2.2rem);
+    color: var(--text);
+    line-height: 1.3;
+    max-width: 30ch;
+  }
+
+  /* Reveals — base hidden state so re-entering a slide restarts the animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .slide.active .reveal {
+    animation: reveal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .slide.active .reveal:nth-child(1) { animation-delay: 0.15s; }
+  .slide.active .reveal:nth-child(2) { animation-delay: 0.3s; }
+  .slide.active .reveal:nth-child(3) { animation-delay: 0.45s; }
+  .slide.active .reveal:nth-child(4) { animation-delay: 0.6s; }
+  .slide.active .reveal:nth-child(5) { animation-delay: 0.75s; }
+  .slide.active .reveal:nth-child(6) { animation-delay: 0.9s; }
+
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Nav arrows */
+  .nav {
+    position: absolute;
+    bottom: clamp(1.2rem, 2.5vw, 2rem);
+    right: clamp(2rem, 7vw, 7rem);
+    display: flex;
+    gap: 0.5rem;
+    z-index: 4;
+  }
+
+  .nav button {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .nav button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .nav button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Reduced motion — keep content visible at its final state, just skip the motion */
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide.active .reveal, .progress-bar::after { transition: none !important; }
+    .reveal,
+    .drift .year,
+    .timeline li {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+    .hook h1 .strike-line { width: 100% !important; animation: none !important; }
+    .takeaway h1 em::after { width: 104% !important; animation: none !important; }
+    .timeline::before { height: 100% !important; animation: none !important; }
+    .now .stamp .age,
+    .pathfinder .route-chosen,
+    .timeline li.now::before {
+      animation: none !important;
+    }
+    .pathfinder .route, .pathfinder .route-end, .pathfinder .label-text, .pathfinder .character {
+      stroke-dashoffset: 0 !important;
+      opacity: 1 !important;
+      animation: none !important;
+    }
+    .slide { transform: none !important; }
+  }
+
+  /* Print: each slide one PDF page (1920x1080 landscape). Use Chrome > Print > Save as PDF */
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { background: var(--bg); height: auto; overflow: visible; }
+    .deck { height: auto; overflow: visible; }
+    .slide {
+      position: relative;
+      opacity: 1 !important;
+      transform: none !important;
+      page-break-after: always;
+      break-after: page;
+      width: 1920px;
+      height: 1080px;
+      inset: auto;
+    }
+    .nav, .progress { display: none !important; }
+    .slide.active .reveal { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .hook h1 .strike-line { width: 100% !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="deck" id="deck" aria-roledescription="presentation">
+
+  <div class="meta" aria-hidden="true">
+    <span>Dinesh<span class="dot"></span>Round Robin</span>
+    <span>SINDA &middot; ITELP</span>
+  </div>
+
+  <div class="progress" aria-hidden="true">
+    <span id="slide-index">01</span>
+    <span class="progress-bar" style="--progress: 14%;"></span>
+    <span id="slide-total">07</span>
+  </div>
+
+  <!-- 1. Hook -->
+  <section class="slide hook active" data-slide="1">
+    <span class="label reveal">A confession</span>
+    <h1 class="reveal">I <span class="strike">wasted<i class="strike-line" aria-hidden="true"></i></span> five years<br/>of my life.</h1>
+    <p class="subtitle reveal">From <strong>19 to 24</strong>, after NS, I had no direction. I almost signed back on just to have something to do.</p>
+  </section>
+
+  <!-- 2. Now -->
+  <section class="slide now" data-slide="2">
+    <span class="eyebrow reveal">And then I built one in five.</span>
+    <h1 class="reveal">Cloud<br/><em>Architect</em></h1>
+    <p class="role reveal">Data &amp; AI &middot; Keppel Technology</p>
+    <div class="stamp reveal">
+      <span class="age">32</span>
+      <span>Today</span>
+    </div>
+  </section>
+
+  <!-- 3. The drift -->
+  <section class="slide drift" data-slide="3">
+    <span class="eyebrow reveal">The drift years</span>
+    <h2 class="reveal">Every day was<br/><em>just waiting.</em></h2>
+    <div class="years">
+      <span class="year">19</span>
+      <span class="year">20</span>
+      <span class="year">21</span>
+      <span class="year">22</span>
+      <span class="year">23</span>
+      <span class="year">24</span>
+    </div>
+    <p class="reveal">No direction. No plan. Just time, slipping past.</p>
+  </section>
+
+  <!-- 4. The amount -->
+  <section class="slide moment" data-slide="4">
+    <span class="eyebrow reveal">Age 24 &middot; the moment</span>
+    <p class="lead reveal">A recruiter once told me<br/>this was all my future was worth.</p>
+    <div class="amount reveal">
+      <span class="amount-num">$1,800</span>
+      <i class="amount-strike" aria-hidden="true"></i>
+    </div>
+    <p class="closer reveal">I decided he was <strong>wrong.</strong></p>
+  </section>
+
+  <!-- 5. The turn -->
+  <section class="slide turn" data-slide="5">
+    <div class="left">
+      <span class="eyebrow reveal">Age 25</span>
+      <h2 class="reveal">So I tried<br/><em>a course.</em></h2>
+      <p class="pull reveal">Whatever course would take me. It happened to be Infocomm at ITE. <strong>It turned out to feel like passion and calling at the same time.</strong></p>
+    </div>
+    <div class="right">
+      <svg class="pathfinder" viewBox="0 0 480 280" aria-hidden="true">
+        <!-- Diverging routes -->
+        <path class="route route-1" d="M 60 140 Q 200 60, 420 50" />
+        <path class="route route-2" d="M 60 140 Q 200 220, 420 230" />
+        <path class="route route-3" d="M 60 140 Q 200 100, 420 110" />
+        <path class="route route-4" d="M 60 140 Q 200 180, 420 180" />
+        <!-- The chosen path -->
+        <path class="route route-chosen" d="M 60 140 L 420 140" />
+
+        <!-- Endpoint markers (pixel-style squares) -->
+        <rect class="route-end" x="416" y="46"  width="8" height="8" />
+        <rect class="route-end" x="416" y="226" width="8" height="8" />
+        <rect class="route-end" x="416" y="106" width="8" height="8" />
+        <rect class="route-end" x="416" y="176" width="8" height="8" />
+        <rect class="route-end route-end-chosen" x="414" y="136" width="10" height="10" />
+
+        <!-- Labels -->
+        <text class="label-text" x="436" y="56">sign on</text>
+        <text class="label-text" x="436" y="116">drift</text>
+        <text class="label-text" x="436" y="186">odd jobs</text>
+        <text class="label-text" x="436" y="236">retake</text>
+        <text class="label-text label-chosen" x="436" y="146">course</text>
+
+        <!-- The "kid" — detailed pixel-art figure. Outer g = path. Inner g = walk bob. -->
+        <g class="character-walker">
+        <g class="character-body">
+          <!-- Hair (dark brown) -->
+          <rect x="42" y="112" width="14" height="3" fill="#3d2817"/>
+          <rect x="40" y="115" width="2"  height="3" fill="#3d2817"/>
+          <rect x="56" y="115" width="2"  height="3" fill="#3d2817"/>
+          <rect x="42" y="115" width="2"  height="2" fill="#3d2817"/>
+          <rect x="54" y="115" width="2"  height="2" fill="#3d2817"/>
+          <!-- Face / skin -->
+          <rect x="42" y="115" width="14" height="9"  fill="#e8b88a"/>
+          <!-- Hair fringe -->
+          <rect x="42" y="115" width="14" height="2"  fill="#3d2817"/>
+          <rect x="46" y="117" width="2"  height="1"  fill="#3d2817"/>
+          <rect x="50" y="117" width="2"  height="1"  fill="#3d2817"/>
+          <!-- Eyes (whites + pupils) -->
+          <rect x="44" y="119" width="3"  height="2"  fill="#f3ebde"/>
+          <rect x="51" y="119" width="3"  height="2"  fill="#f3ebde"/>
+          <rect x="45" y="119" width="2"  height="2"  fill="#0d0b08"/>
+          <rect x="52" y="119" width="2"  height="2"  fill="#0d0b08"/>
+          <!-- Mouth (slight frown — confused) -->
+          <rect x="47" y="122" width="4"  height="1"  fill="#5a2a1a"/>
+          <!-- Neck -->
+          <rect x="46" y="124" width="6"  height="2"  fill="#d4a079"/>
+          <!-- Shirt (amber - matches accent) -->
+          <rect x="40" y="126" width="18" height="11" fill="#d4a657"/>
+          <rect x="40" y="126" width="18" height="2"  fill="#b88a3e"/>
+          <!-- Shirt highlight -->
+          <rect x="42" y="128" width="2"  height="7"  fill="#e9c178"/>
+          <!-- Arms (skin) -->
+          <rect x="36" y="128" width="4"  height="8"  fill="#e8b88a"/>
+          <rect x="58" y="128" width="4"  height="8"  fill="#e8b88a"/>
+          <!-- Sleeves -->
+          <rect x="36" y="126" width="4"  height="3"  fill="#b88a3e"/>
+          <rect x="58" y="126" width="4"  height="3"  fill="#b88a3e"/>
+          <!-- Hands -->
+          <rect x="34" y="134" width="4"  height="3"  fill="#e8b88a"/>
+          <rect x="60" y="134" width="4"  height="3"  fill="#e8b88a"/>
+          <!-- Pants (dark) -->
+          <rect x="40" y="137" width="8"  height="9"  fill="#2a3540"/>
+          <rect x="50" y="137" width="8"  height="9"  fill="#2a3540"/>
+          <!-- Pants seam -->
+          <rect x="48" y="137" width="2"  height="9"  fill="#1a2128"/>
+          <!-- Shoes (white sneakers) -->
+          <rect x="38" y="146" width="11" height="3"  fill="#f3ebde"/>
+          <rect x="49" y="146" width="11" height="3"  fill="#f3ebde"/>
+          <rect x="38" y="148" width="11" height="1"  fill="#948876"/>
+          <rect x="49" y="148" width="11" height="1"  fill="#948876"/>
+        </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 6. The path -->
+  <section class="slide path" data-slide="6">
+    <div class="left">
+      <span class="eyebrow reveal">Five years later</span>
+      <h2 class="reveal">Late start.<br/><em>Same destination.</em></h2>
+    </div>
+    <div class="right">
+      <ol class="timeline">
+        <li>
+          <div class="age">25</div>
+          <div class="role">Nitec, Infocomm</div>
+          <div class="place">ITE</div>
+        </li>
+        <li>
+          <div class="age">26 &ndash; 27</div>
+          <div class="role">Work-Study Diploma</div>
+          <div class="place">AsiaPac Technology &middot; Traineeship</div>
+        </li>
+        <li>
+          <div class="age">27</div>
+          <div class="role">Technical Specialist</div>
+          <div class="place">AsiaPac Technology</div>
+        </li>
+        <li>
+          <div class="age">29</div>
+          <div class="role">Cloud Engineer</div>
+          <div class="place">AsiaPac Technology</div>
+        </li>
+        <li class="now">
+          <div class="age">32 &middot; today</div>
+          <div class="role">Cloud Architect, Data &amp; AI</div>
+          <div class="place">Keppel Technology</div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 7. Takeaway + discussion -->
+  <section class="slide takeaway" data-slide="7">
+    <span class="eyebrow reveal">If you take one thing from this</span>
+    <h1 class="reveal">Career paths<br/>aren't <em>linear.</em></h1>
+    <p class="subtitle reveal">Yours doesn't have to be either. <strong>It is not too late.</strong> It is almost never too late.</p>
+    <div class="question reveal">
+      <span class="label">Let's talk</span>
+      <p class="ask">What's a path you've already ruled out for yourself &mdash; and why?</p>
+    </div>
+  </section>
+
+  <nav class="nav" aria-label="Slide navigation">
+    <button type="button" id="prev" aria-label="Previous slide">&larr;</button>
+    <button type="button" id="next" aria-label="Next slide">&rarr;</button>
+  </nav>
+
+</main>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const indexEl = document.getElementById('slide-index');
+  const totalEl = document.getElementById('slide-total');
+  const progressEl = document.querySelector('.progress-bar');
+  let current = 0;
+  let wheelLock = false;
+  let touchStartX = null;
+
+  totalEl.textContent = String(total).padStart(2, '0');
+
+  // Web Animations API for line draws — bulletproof across browsers
+  function runStrikeAnimation() {
+    const line = slides[0].querySelector('.strike-line');
+    if (!line) return;
+    line.getAnimations().forEach((a) => a.cancel());
+    line.animate(
+      [{ width: '0%' }, { width: '100%' }],
+      { duration: 1000, delay: 1400, easing: 'cubic-bezier(0.7, 0, 0.3, 1)', fill: 'forwards' }
+    );
+  }
+
+  function runAmountStrike() {
+    const line = slides[3] && slides[3].querySelector('.amount-strike');
+    if (!line) return;
+    line.getAnimations().forEach((a) => a.cancel());
+    line.animate(
+      [{ width: '0%' }, { width: '106%' }],
+      { duration: 700, delay: 1500, easing: 'cubic-bezier(0.7, 0, 0.3, 1)', fill: 'forwards' }
+    );
+  }
+
+  function runDriftYears() {
+    const years = slides[2] && slides[2].querySelectorAll('.drift .year');
+    if (!years || !years.length) return;
+    years.forEach((y, i) => {
+      y.getAnimations().forEach((a) => a.cancel());
+      y.animate(
+        [
+          { opacity: 0, transform: 'translateY(24px) scale(0.85)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ],
+        {
+          duration: 700,
+          delay: 600 + i * 220,
+          easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+          fill: 'both'
+        }
+      );
+    });
+  }
+
+  function runCharacterWalk() {
+    const walker = slides[4] && slides[4].querySelector('.character-walker');
+    const body   = slides[4] && slides[4].querySelector('.character-body');
+    if (!walker || !body) return;
+    walker.getAnimations().forEach((a) => a.cancel());
+    body.getAnimations().forEach((a) => a.cancel());
+
+    // Path: hesitate up, retreat, hesitate down, retreat, then commit forward
+    walker.animate(
+      [
+        { transform: 'translate(0, 0)',          offset: 0    },
+        { transform: 'translate(48px, -28px)',   offset: 0.10 },
+        { transform: 'translate(48px, -28px)',   offset: 0.14 },
+        { transform: 'translate(0, 0)',          offset: 0.22 },
+        { transform: 'translate(48px, 28px)',    offset: 0.32 },
+        { transform: 'translate(48px, 28px)',    offset: 0.36 },
+        { transform: 'translate(0, 0)',          offset: 0.44 },
+        { transform: 'translate(0, 0)',          offset: 0.52 },
+        { transform: 'translate(360px, 0)',      offset: 1    }
+      ],
+      { duration: 6000, delay: 1400, fill: 'forwards', easing: 'cubic-bezier(0.5, 0.1, 0.5, 0.9)' }
+    );
+
+    // Walk-bob: continuous up/down — runs alongside the path, simulates steps
+    body.animate(
+      [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(-3px)' },
+        { transform: 'translateY(0)' }
+      ],
+      {
+        duration: 320,
+        delay: 1400,
+        iterations: 19,
+        easing: 'ease-in-out',
+        fill: 'none'
+      }
+    );
+  }
+
+  function go(to) {
+    if (to < 0 || to > total - 1 || to === current) return;
+    // Strip active so animations reset, then re-apply on next frame to force restart
+    slides.forEach((s) => s.classList.remove('active'));
+    // Force reflow before re-applying — guarantees CSS animations replay
+    void slides[to].offsetWidth;
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === to);
+      s.classList.toggle('previous', i < to);
+    });
+    current = to;
+    update();
+    if (to === 0) runStrikeAnimation();
+    if (to === 2) runDriftYears();
+    if (to === 3) runAmountStrike();
+    if (to === 4) runCharacterWalk();
+  }
+
+  function update() {
+    indexEl.textContent = String(current + 1).padStart(2, '0');
+    progressEl.style.setProperty('--progress', `${((current + 1) / total) * 100}%`);
+  }
+
+  document.getElementById('prev').addEventListener('click', () => go(current - 1));
+  document.getElementById('next').addEventListener('click', () => go(current + 1));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(current - 1); }
+    else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(total - 1); }
+  });
+
+  window.addEventListener('wheel', (e) => {
+    if (wheelLock) return;
+    if (Math.abs(e.deltaY) < 30) return;
+    wheelLock = true;
+    setTimeout(() => (wheelLock = false), 700);
+    go(current + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+
+  window.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  window.addEventListener('touchend', (e) => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1));
+    touchStartX = null;
+  });
+
+  update();
+  // Trigger strike animation on initial page load for slide 1
+  runStrikeAnimation();
+})();
+</script>
+
+</body>
+</html>
